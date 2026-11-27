@@ -1,0 +1,48 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: postgresql://findings:ci-test-password@127.0.0.1:5432/findings
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: findings
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_DB: findings
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U findings -d findings"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Initialize database
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i "$POSTGRES_CONTAINER" \
+            psql -U findings -d findings -v ON_ERROR_STOP=1 \
+            < sql/001_create_findings.sql
+
+      - name: Run tests
+        run: uv run --locked python -m pytest -q
