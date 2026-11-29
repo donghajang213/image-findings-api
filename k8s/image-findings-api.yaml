@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-findings-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: image-findings-api
+  template:
+    metadata:
+      labels:
+        app: image-findings-api
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: ghcr.io/donghajang213/image-findings-api@sha256:6ea421bc297cce906e500964d24f4209556a7d5b9d8cb17bda1d25ec641f4d08
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: image-findings-api
+spec:
+  type: ClusterIP
+  selector:
+    app: image-findings-api
+  ports:
+    - port: 8000
+      targetPort: 8000
