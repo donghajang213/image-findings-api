@@ -22,7 +22,7 @@ spec:
             - containerPort: 8000
           readinessProbe:
             httpGet:
-              path: /health
+              path: /health-broken
               port: 8000
             periodSeconds: 5
             timeoutSeconds: 2
