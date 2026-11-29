@@ -17,7 +17,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: api
-          image: ghcr.io/donghajang213/image-findings-api@sha256:6ea421bc297cce906e500964d24f4209556a7d5b9d8cb17bda1d25ec641f4d08
+          image: ghcr.io/donghajang213/image-findings-api@sha256:9acb769555a0493d889b6620f52f2c879ae01c205d1612d95ebd3e87f8d9445b
           ports:
             - containerPort: 8000
           readinessProbe:

@@ -1,5 +1,6 @@
 import os
 import psycopg
+from prometheus_fastapi_instrumentator import Instrumentator
 from psycopg.rows import dict_row
 from typing import Literal
 
@@ -7,6 +8,7 @@ from fastapi import FastAPI, Query
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Image Findings API")
+Instrumentator().instrument(app).expose(app)
 
 DIGEST_PATTERN = r"^sha256:[0-9a-f]{64}$"
 
